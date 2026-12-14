@@ -202,7 +202,8 @@ export async function onRequest(context) {
     /* -------- auth -------- */
     if (route === '/me' && method === 'GET') {
       const u = await currentUser(env, request);
-      return json({ user: u || null });
+      const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();
+      return json({ user: u || null, setup: !c || c.n === 0 });
     }
 
     if (route === '/signup' && method === 'POST') {

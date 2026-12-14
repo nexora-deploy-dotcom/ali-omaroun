@@ -1324,6 +1324,7 @@ footer::before{
   let ME = null;
   let curFilter = 'الكل', lbList = [], lbIdx = 0;
   let authMode = 'login';
+  let SETUP = false;
 
   let toastTimer = null;
   function toast(msg) {
@@ -1635,12 +1636,14 @@ footer::before{
     } else {
       tabs.hidden = true;
       switchPane('paneAuth');
+      setAuthMode(SETUP ? 'signup' : 'login');
+      if (SETUP) $('#authTitle').textContent = 'أول حساب = المشرف';
       $('#adminWho').textContent = 'مش داخل بحساب';
     }
   }
 
   async function refreshMe() {
-    try { const r = await api('/me'); ME = r.user || null; } catch (e) { ME = null; }
+    try { const r = await api('/me'); ME = r.user || null; SETUP = !!r.setup; } catch (e) { ME = null; }
   }
 
   async function openAdmin() {
