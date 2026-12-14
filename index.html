@@ -691,6 +691,11 @@ footer::before{
 .role-chip{font-size:.75rem;padding:.25rem .8rem;border-radius:99px;background:var(--paper);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .role-chip.admin{background:var(--grad-gold);color:#fff;border-color:transparent}
 #adminLink.is-admin{color:var(--bronze)}
+/* زر لوحة التحكم — واضح في الفوتر */
+.foot-bottom{flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center}
+#adminLink{display:inline-flex;align-items:center;gap:.55rem;border:1.5px solid var(--gold-deep);background:var(--card);color:var(--bronze);font-weight:800;font-size:.95rem;padding:.75rem 1.6rem;border-radius:99px;box-shadow:var(--shadow);transition:all .25s}
+#adminLink:hover{background:var(--paper);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+#adminLink svg{width:18px;height:18px;fill:currentColor}
 
 </style>
 </head>
@@ -784,6 +789,7 @@ footer::before{
     <a href="#contact">كلمنا <svg><use href="#i-chevron"/></svg></a>
   </nav>
   <a href="#" class="btn btn-primary c-phone-link"><svg><use href="#i-phone"/></svg><span class="c-phone-text">اتصل بالورشة</span></a>
+  <button class="btn btn-ghost" id="adminLink2" style="margin-top:.7rem;width:100%"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg> لوحة تحكم المالك</button>
 </div>
 
 <main>
@@ -1646,6 +1652,8 @@ footer::before{
   function closeAdmin() { $('#adminModal').classList.remove('open'); document.body.style.overflow = ''; }
 
   $('#adminLink').addEventListener('click', openAdmin);
+  const adminLink2 = $('#adminLink2');
+  if (adminLink2) adminLink2.addEventListener('click', () => { menu.classList.remove('open'); openAdmin(); });
   $('#adminClose').addEventListener('click', closeAdmin);
   $('#adminModal').addEventListener('click', e => { if (e.target.id === 'adminModal') closeAdmin(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#adminModal').classList.contains('open')) closeAdmin(); });
@@ -1909,6 +1917,8 @@ footer::before{
   });
 
   /* ================= الإقلاع ================= */
+  const wantsAdmin = location.hash === '#admin' || /(^|\/)admin\/?$/.test(location.pathname);
+  if (wantsAdmin) { setTimeout(() => { openAdmin(); }, 500); }
   loadData();
   refreshMe().then(() => { if (ME && ME.role === 'admin') $('#adminLink').classList.add('is-admin'); });
 })();
