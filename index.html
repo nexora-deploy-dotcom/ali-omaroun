@@ -1177,7 +1177,7 @@ footer::before{
           <svg class="login-star" viewBox="0 0 100 100"><use href="#i-star"/></svg>
           <h3 id="authTitle">دخول المشرف</h3>
           <p class="a-hint">التسجيل العام <b>مقفول</b>. لو مفيش أي حساب على الموقع بعد، أول حساب بيتعمل بكود الإعداد السري اللي معاه صاحب الورشة، وبيبقى <b>المشرف</b>.</p>
-          <div class="auth-tabs">
+          <div class="auth-tabs" id="authTabsRow">
             <button class="chip active" data-authtab="login">دخول</button>
             <button class="chip" data-authtab="signup" id="signupTab">حساب جديد</button>
           </div>
@@ -1619,6 +1619,8 @@ footer::before{
     authMode = m;
     const suTab = $('#signupTab');
     if (suTab) { suTab.hidden = !SETUP; suTab.style.display = SETUP ? '' : 'none'; }
+    const tabsRow = $('#authTabsRow');
+    if (tabsRow) tabsRow.style.display = SETUP ? '' : 'none';
     $$('.auth-tabs .chip').forEach(c => c.classList.toggle('active', c.dataset.authtab === m));
     $('#authLogin').hidden = m !== 'login';
     $('#authSignup').hidden = m !== 'signup';
