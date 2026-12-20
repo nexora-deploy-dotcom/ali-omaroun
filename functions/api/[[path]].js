@@ -55,6 +55,13 @@ async function sha256hex(str) {
   const d = await crypto.subtle.digest('SHA-256', enc.encode(str));
   return Array.from(new Uint8Array(d), b => b.toString(16).padStart(2, '0')).join('');
 }
+async function safeEqual(a, b) {
+  const [ha, hb] = await Promise.all([sha256hex(String(a)), sha256hex(String(b))]);
+  let diff = 0;
+  for (let i = 0; i < ha.length; i++) diff |= ha.charCodeAt(i) ^ hb.charCodeAt(i);
+  return diff === 0;
+}
+
 async function hashPass(pw, saltHex) {
   const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: hexToBytes(saltHex), iterations: ITER }, key, 256);
@@ -207,7 +214,13 @@ export async function onRequest(context) {
     }
 
     if (route === '/signup' && method === 'POST') {
+      // التسجيل العام مقفول: أول حساب (المشرف) بس بيتعمل بكود الإعداد السري.
+      const cnt = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();
+      if (cnt && cnt.n > 0) return bad('التسجيل مقفول — حساب المشرف موجود بالفعل. استخدم تاب «دخول».', 403);
+      const expected = String(env.BOOTSTRAP_TOKEN || '');
+      if (!expected) return bad('إعداد المشرف مقفول: توكن الإعداد مش متظبط على السيرفر.', 403);
       const b = await request.json().catch(() => ({}));
+      if (!b.token || !(await safeEqual(b.token, expected))) return bad('كود الإعداد غلط.', 403);
       const name = String(b.name || '').trim().slice(0, 80);
       const email = String(b.email || '').trim().toLowerCase().slice(0, 160);
       const password = String(b.password || '');
