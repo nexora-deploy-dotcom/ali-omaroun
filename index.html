@@ -1176,10 +1176,10 @@ footer::before{
         <div class="login-box">
           <svg class="login-star" viewBox="0 0 100 100"><use href="#i-star"/></svg>
           <h3 id="authTitle">دخول المشرف</h3>
-          <p class="a-hint">أول حساب يتسجل على الموقع بيبقى <b>المشرف</b> تلقائيًا. أي حساب بعده بيتسجل عادي بس من غير صلاحية تعديل.</p>
+          <p class="a-hint">التسجيل العام <b>مقفول</b>. لو مفيش أي حساب على الموقع بعد، أول حساب بيتعمل بكود الإعداد السري اللي معاه صاحب الورشة، وبيبقى <b>المشرف</b>.</p>
           <div class="auth-tabs">
             <button class="chip active" data-authtab="login">دخول</button>
-            <button class="chip" data-authtab="signup">حساب جديد</button>
+            <button class="chip" data-authtab="signup" id="signupTab">حساب جديد</button>
           </div>
           <div id="authLogin">
             <div class="a-field"><label for="liMail">البريد الإلكتروني</label><input id="liMail" class="dir-ltr" type="email" autocomplete="username" placeholder="name@mail.com"></div>
@@ -1190,6 +1190,7 @@ footer::before{
             <div class="a-field"><label for="suName">الاسم</label><input id="suName" type="text" placeholder="اسمك"></div>
             <div class="a-field"><label for="suMail">البريد الإلكتروني</label><input id="suMail" class="dir-ltr" type="email" autocomplete="username" placeholder="name@mail.com"></div>
             <div class="a-field"><label for="suPass">كلمة المرور (٦ حروف أو أرقام على الأقل)</label><input id="suPass" class="dir-ltr" type="password" autocomplete="new-password" placeholder="••••••"></div>
+            <div class="a-field"><label for="suToken">كود الإعداد السري</label><input id="suToken" class="dir-ltr" type="password" autocomplete="off" placeholder="Bootstrap token"><small class="a-hint">بيوصلك من صاحب الورشة — مفيش حساب جديد من غيره.</small></div>
             <button class="btn btn-primary" id="signupBtn" style="width:100%"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg> إنشاء الحساب</button>
           </div>
         </div>
@@ -1614,7 +1615,10 @@ footer::before{
     $$('.a-tab').forEach(t => t.classList.toggle('active', t.dataset.pane === id));
   }
   function setAuthMode(m) {
+    if (m === 'signup' && !SETUP) m = 'login';
     authMode = m;
+    const suTab = $('#signupTab');
+    if (suTab) { suTab.hidden = !SETUP; suTab.style.display = SETUP ? '' : 'none'; }
     $$('.auth-tabs .chip').forEach(c => c.classList.toggle('active', c.dataset.authtab === m));
     $('#authLogin').hidden = m !== 'login';
     $('#authSignup').hidden = m !== 'signup';
@@ -1637,7 +1641,7 @@ footer::before{
       tabs.hidden = true;
       switchPane('paneAuth');
       setAuthMode(SETUP ? 'signup' : 'login');
-      if (SETUP) $('#authTitle').textContent = 'أول حساب = المشرف';
+      if (SETUP) $('#authTitle').textContent = 'أول حساب = المشرف (بكود الإعداد)';
       $('#adminWho').textContent = 'مش داخل بحساب';
     }
   }
@@ -1688,7 +1692,7 @@ footer::before{
     try {
       const r = await api('/signup', {
         method: 'POST',
-        body: JSON.stringify({ name: $('#suName').value.trim(), email: $('#suMail').value.trim(), password: $('#suPass').value })
+        body: JSON.stringify({ name: $('#suName').value.trim(), email: $('#suMail').value.trim(), password: $('#suPass').value, token: $('#suToken').value.trim() })
       });
       $('#suPass').value = '';
       await afterAuth(r.user, r.firstAdmin);
